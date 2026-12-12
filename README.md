@@ -44,6 +44,7 @@ To make it a bit easier, I wrote this simple script.
 - DCP-9020CDW
 - DCP-9022CDW
 - HL-5370DW
+- HL-L3270CDW (SNMP and firmware download tested)
 - MFC-9142CDN
 - MFC-9332CDW
 - MFC-L3750CDW

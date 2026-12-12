@@ -21,6 +21,7 @@ from .utils import (
 )
 
 FW_UPDATE_URL = "https://firmverup.brother.co.jp/kne_bh7_update_nt_ssl/ifax2.asmx/fileUpdate"
+HL_L3270CDW_MODELS = ("HL-L3270CDW", "HL-L3270CDW series")
 
 API_REQUEST_DATA_TEMPLATE = BeautifulSoup(
     """
@@ -71,6 +72,15 @@ def get_download_url(
     api_request_data.REQUESTINFO.FIRMUPDATETOOLINFO.OS.string = reported_os
     api_request_data.REQUESTINFO.FIRMUPDATEINFO.MODELINFO.NAME.string = printer_info.model
     api_request_data.REQUESTINFO.FIRMUPDATEINFO.MODELINFO.SPEC.string = printer_info.spec
+
+    if printer_info.model in HL_L3270CDW_MODELS:
+        if firmid == "SUB5":
+            LOGGER.info("Skipping SUB5 because Brother reports no update status for it.")
+            return None, None
+        # The default request returns VERSIONCHECK=2 for this model.
+        api_request_data.NAME.string = "HL-L3270CDW series"
+        api_request_data.DRIVER.string = "EWS"
+        api_request_data.INSPECTMODE.string = "0"
 
     for fw_info in printer_info.fw_versions:
         firm_info = Tag(name="FIRM", parser="xml")
@@ -209,6 +219,10 @@ def download_fw(
     latest_version: str,
 ):
     """Download the firmware."""
+    if printer_model in HL_L3270CDW_MODELS and url.startswith(
+        "http://update-akamai.brother.co.jp/"
+    ):
+        url = url.replace("http:", "https:", 1)
     resp = requests.get(url, stream=True, timeout=REQUESTS_TIMEOUT)
     resp.raise_for_status()
     total_size = int(resp.headers.get("content-length", 0))

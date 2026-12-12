@@ -78,8 +78,9 @@ async def snmp_walk(
                 # TODO this is ugly
                 payload = str(var_bind[1]).strip()
 
+                # Brother pads the end of the firmware table with form feeds.
                 if not payload:
-                    break
+                    return
 
                 yield payload
 
